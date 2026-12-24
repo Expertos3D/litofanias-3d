@@ -9,12 +9,13 @@ Convierte **tus fotos en litofanías listas para imprimir en 3D**: faroles, lám
 ## Qué hace
 
 - **Formas:** farol de 4 o 6 caras con una foto en cada una, lámpara cilíndrica con una a seis fotos, esfera, panel recto o curvo, medallón, corazón y placa de calibración con ocho grosores (de 0,6 a 3,4 mm).
-- **Soportes y luz:** base para LED de disco o para tira LED, con salida de cable; base sin luz; caja de luz para colgar y tapa.
+- **Base para bombilla** en farol, cilindro y esfera: hueca, con una placa de 2,2 mm y un agujero para una bombilla LED USB de 5 V. De serie mide 16,6 mm, para la Toolmoon tBulb 2 (rosca de 16 mm); se ajusta de 10 a 30 mm.
+- **Otros soportes:** base para LED de disco o para tira LED, con salida de cable; base sin luz; caja de luz para colgar y tapa.
 - **Fotos:** hasta seis, con encuadre, zoom, giro, espejo, brillo, contraste, gamma, nitidez y niveles automáticos.
 - **Textos:** sobre la foto y en la base.
-- **Vista 3D** con la luz encendida y apagada.
+- **Vista 3D** con la luz encendida y apagada, y «Ver por dentro» para ver cómo se monta la base.
 - **Comprobaciones antes de imprimir:** malla cerrada, tamaño de la cama y grosor mínimo.
-- **Descarga:** STL (un ZIP si hay varias piezas) y 3MF con la litofanía, la base y el texto por separado.
+- **Descarga:** STL (un ZIP si hay varias piezas) y 3MF con la litofanía, la base, la placa y el texto por separado.
 - **Interfaz** en español e inglés.
 
 ## Cómo calcula el grosor
@@ -26,6 +27,7 @@ El plástico blanco deja pasar menos luz cuanto más grueso es. Cada tono de la 
 - Un ejemplo de cada forma ha pasado por un laminador sin errores, pero **todavía no las hemos impreso**: haz una prueba pequeña antes de una pieza grande.
 - La vista encendida es aproximada; el resultado depende del filamento, la luz y la impresora.
 - La esfera puede necesitar soportes por dentro.
+- La base para bombilla está dibujada con los datos del fabricante; no la hemos probado con la bombilla. Imprime primero la placa.
 - Usa solo LED de baja tensión: una bombilla que se calienta puede ablandar el PLA.
 
 ## Usarlo en tu ordenador
@@ -52,4 +54,4 @@ Hecho por [EXPERTOS3D](https://expertos3d.com), guías de impresión 3D en espa�
 
 ---
 
-**EN:** Browser-based lithophane generator: turn your photos into 3D-printable 4- or 6-sided lanterns, cylindrical lamps with one to six photos, globes, flat or curved panels, light boxes, medallions and hearts. LED bases, captions, lights-on and lights-off 3D preview, mesh and bed-size checks, a calibration plate, STL or multi-part 3MF. Spanish and English interface, no account; your photos never leave your browser. Slicer-checked but not yet test-printed. Online: https://expertos3d.com/herramientas/generador-litofanias-3d
+**EN:** Browser-based lithophane generator: turn your photos into 3D-printable 4- or 6-sided lanterns, cylindrical lamps with one to six photos, globes, flat or curved panels, light boxes, medallions and hearts. Hollow base with a hole for a 5 V USB bulb (sized for the Toolmoon tBulb 2, adjustable), LED bases, captions, lights-on and lights-off 3D preview, mesh and bed-size checks, a calibration plate, STL or multi-part 3MF. Spanish and English interface, no account; your photos never leave your browser. Slicer-checked but not yet test-printed. Online: https://expertos3d.com/herramientas/generador-litofanias-3d

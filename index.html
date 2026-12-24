@@ -47,6 +47,14 @@ button,input,select{font:inherit;color:inherit}
 .prog{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;display:flex;gap:10px;align-items:center;color:#E2E8F0;font-size:13px;background:#1E293B}
 .prog i{flex:1;height:4px;border-radius:2px;background:#475569;overflow:hidden}.prog i u{display:block;height:100%;width:0;background:#60A5FA}
 .prog button{border:1px solid #64748B;background:none;color:inherit;border-radius:7px;padding:3px 9px;cursor:pointer}
+/* primera carga: cartel grande en el centro; mientras se ve, la barra de abajo se oculta */
+.carga{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:16px;background:#111418;color:#F1F5F9;pointer-events:none}
+.carga>div{width:min(380px,100%);text-align:center}.carga b{display:block;font-size:18px;line-height:1.3}
+.carga i{display:block;position:relative;height:12px;border-radius:99px;background:#334155;overflow:hidden;margin:14px 0 12px}
+.carga i u{position:absolute;inset:0 auto 0 0;width:5%;border-radius:99px;background:#60A5FA;overflow:hidden;transition:width .35s}
+.carga i u::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:brilla 1.2s linear infinite}
+.carga p{margin:0 0 4px;font-size:15px}.carga p+p{font-size:14px;color:#A9B6C8}.carga:not([hidden])~.prog{visibility:hidden}
+@keyframes brilla{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){.carga i u::after{animation:none}}
 .nogl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#CBD5E1;font-size:13px}.vista .nogl canvas{width:auto;height:auto;max-width:86%;border-radius:4px;background:#000}.nogl p{margin:0;max-width:46ch}
 .err{position:absolute;inset:auto 14px 14px;background:#7F1D1D;color:#fff;border-radius:8px;padding:9px 12px;font-size:13px}
 .bajo{background:#fff;padding:14px 18px 20px}
@@ -92,6 +100,7 @@ button:focus-visible,summary:focus-visible,#rec:focus-visible,.minis canvas:focu
  <main class="cen">
   <div class="vista" id="vista"><div class="luz" id="luz"><button data-v="1" aria-pressed="true">Luz encendida</button><button data-v="0" aria-pressed="false">Luz apagada</button></div><div class="vb"><button id="dentro" hidden></button><button id="encuadre">Centrar vista</button></div>
    <div class="nogl" id="nogl" hidden><canvas id="dosd"></canvas><p>Este navegador no puede mostrar la vista 3D. Aquí ves la foto iluminada; el modelo se ajusta y se descarga igual.</p></div>
+   <div class="carga" id="carga"><div><b id="cgt">Cargando el generador de litofanías</b><i><u id="cgb"></u></i><p id="cgp">Paso 1 de 2: programa 3D</p><p id="cgs">Suele tardar unos segundos.</p></div></div>
    <div class="prog" id="prog"><span id="progt">Cargando…</span><i><u id="barra"></u></i><button id="cancelar" hidden>Cancelar</button></div><div class="err" id="err" role="alert" hidden></div></div>
   <div class="bajo">
    <div class="dat" id="dat"></div>
@@ -537,10 +546,18 @@ let tm=0,ocup=false,pend=false;
 const confirmar=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();};
 document.addEventListener("click",e=>{if(e.target.closest("button,summary,[role=button]"))confirmar();},true);
 function cambio(soloFicha){refrescar();if(soloFicha===true){if(ult)ficha();return;}recorte();clearTimeout(tm);tm=setTimeout(()=>{tm=0;generar();},180);}
+// cartel de la primera carga: dos pasos con barra y segundos; se cierra al mostrar el primer modelo o al fallar
+const carga={paso:1,prog:0,t0:Date.now(),reloj:0,
+ pinta(){const s=Math.round((Date.now()-this.t0)/1000),p=parseFloat($("#barra").style.width)||0;$("#cgb").style.width=(this.paso===1?5+35*this.prog:45+p/2)+"%";
+  $("#cgt").textContent=L("Cargando el generador de litofanías","Loading the lithophane generator");
+  $("#cgp").textContent=this.paso===1?L("Paso 1 de 2: programa 3D","Step 1 of 2: 3D software"):L("Paso 2 de 2: preparando el ejemplo","Step 2 of 2: building the example")+", "+Math.round(p)+" %";
+  $("#cgs").textContent=s<4?L("Suele tardar unos segundos.","It usually takes a few seconds."):s<15?L(`Han pasado ${s} s. Con una conexión lenta puede tardar unos 15 s.`,`${s} s so far. On a slow connection it can take about 15 s.`):s<45?L(`Han pasado ${s} s. La conexión va lenta: espera un poco, no hace falta recargar.`,`${s} s so far. The connection is slow: please wait, no need to reload.`):L(`Han pasado ${s} s. Tarda más de lo normal: puedes esperar o recargar la página.`,`${s} s so far. This is longer than usual: you can wait or reload the page.`);},
+ cierra(){clearInterval(this.reloj);$("#carga").hidden=true;}};
+carga.pinta();carga.reloj=setInterval(()=>carga.pinta(),300);
 async function generar(){if(exportando||ocup){pend=true;return;}ocup=true;pend=false;nuevaMini();refrescar();progreso(L("Generando la vista previa…","Generating preview…"));
  try{const m=await lanzar(Math.max(pasoFinal(),Math.sqrt(trisUno(C)/LIM.vista)));ult=m.r;mostrar(m.r);ficha();error("");}
  catch(x){if(x.message!=="cancelado"){console.error(x);error(L("No se pudo generar el modelo. Cambia algún ajuste o recarga la página.","Could not build the model. Change a setting or reload the page.")+" ("+x.message+")");}}
- ocup=false;if(!exportando){progreso("");if(pend)generar();}}
+ carga.cierra();ocup=false;if(!exportando){progreso("");if(pend)generar();}}
 $("#cancelar").onclick=()=>{parar();};
 async function exportar(f){confirmar();if(exportando||!ult)return;exportando=true;if(tm){clearTimeout(tm);tm=0;pend=true;}if(ocup){pend=true;parar();}$("#b3mf").disabled=$("#bstl").disabled=true;progreso(L("Generando el archivo final…","Building the final file…"));let blob=null;
  try{const m=await lanzar(pasoFinal(),f);if(m.mal){$("#est").textContent=L("La malla final tiene aristas abiertas y no se ha descargado. Cambia una medida y prueba otra vez.","The final mesh has open edges, so it was not downloaded. Change a size and try again.");}
@@ -573,7 +590,7 @@ function sinGL(){$("#nogl").hidden=false;$("#luz").hidden=$("#encuadre").hidden=
   if(!cal){const g=procesar(d.data,w,h,aj,e/4);for(let i=0,j=0;i<g.length;i++,j+=4){const l=Math.exp(-C.k*Q[(g[i]*1024)|0])/a;for(let q=0;q<3;q++)d.data[j+q]=255*Math.pow(l*t[q],1/2.2);d.data[j+3]=255;}}
   c.width=k.width;c.height=k.height;c.getContext("2d").putImageData(d,0,0);};}
 const V3="three@0.187.0",TONO={calida:[1,.6,.27],neutra:[1,.8,.6],fria:[.93,.96,1]};
-async function visor(){const[T3,oc,re]=await Promise.all([import(CDN+V3+"/+esm"),import(CDN+V3+"/examples/jsm/controls/OrbitControls.js/+esm"),import(CDN+V3+"/examples/jsm/environments/RoomEnvironment.js/+esm")]);
+async function visor(){const[T3,oc,re]=await Promise.all(["/+esm","/examples/jsm/controls/OrbitControls.js/+esm","/examples/jsm/environments/RoomEnvironment.js/+esm"].map(u=>import(CDN+V3+u).then(m=>{carga.prog+=1/3;return m;})));
  const vista=$("#vista"),ren=new T3.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,movil?1.5:2));vista.prepend(ren.domElement);ren.domElement.tabIndex=0;ren.domElement.setAttribute("role","img");ren.domElement.id="lienzo";
  const es=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,1,5000),gr=new T3.Group(),ex=new T3.Group();cam.up.set(0,0,1);es.add(gr,ex);es.environment=new T3.PMREMGenerator(ren).fromScene(new re.RoomEnvironment(),.04).texture;
  const sol=new T3.DirectionalLight(0xffffff,1.6),lam=new T3.PointLight(0xffffff,0,0,1.2);es.add(sol,sol.target,lam);const orb=new oc.OrbitControls(cam,ren.domElement);orb.enableDamping=true;
@@ -629,6 +646,6 @@ $("#luz").onclick=e=>{const b=e.target.closest("button");if(!b)return;luzOn=b.da
 // ---------- API del módulo (sin datos personales ni fotos) ----------
 window.E3DLitofania={version:"1.0",ajustes:()=>({forma:{...C},imagen:{...aj}}),aplicar:o=>{Object.assign(C,o.forma||{});Object.assign(aj,o.imagen||{});nuevaVista=true;cambio();},exportar,abrir};
 fotos=muestras();refrescar();recorte();miniaturas();
-visor().catch(x=>{console.warn(x);sinGL();}).then(generar);
+visor().catch(x=>{console.warn(x);sinGL();}).then(()=>{carga.paso=2;return generar();});
 </script>
 </body></html>

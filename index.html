@@ -534,13 +534,16 @@ async function lanzar(paso,formato){
   catch(x){if(x.message==="cancelado")throw x;console.warn("worker:",x.message);}
  const m=await tarea(pedido(paso,formato),p=>$("#barra").style.width=Math.round(p*100)+"%");sinWorker=true;return m;} // plan B: calcular en la propia página
 let tm=0,ocup=false,pend=false;
+// en el móvil, tocar un botón no quita el foco del campo: antes de atender el botón se da por bueno lo que se estaba escribiendo
+const confirmar=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();};
+document.addEventListener("click",e=>{if(e.target.closest("button,summary,[role=button]"))confirmar();},true);
 function cambio(soloFicha){refrescar();if(soloFicha===true){if(ult)ficha();return;}recorte();clearTimeout(tm);tm=setTimeout(()=>{tm=0;generar();},180);}
 async function generar(){if(exportando||ocup){pend=true;return;}ocup=true;pend=false;nuevaMini();refrescar();progreso(L("Generando la vista previa…","Generating preview…"));
  try{const m=await lanzar(Math.max(pasoFinal(),Math.sqrt(trisUno(C)/LIM.vista)));ult=m.r;mostrar(m.r);ficha();error("");}
  catch(x){if(x.message!=="cancelado"){console.error(x);error(L("No se pudo generar el modelo. Cambia algún ajuste o recarga la página.","Could not build the model. Change a setting or reload the page.")+" ("+x.message+")");}}
  ocup=false;if(!exportando){progreso("");if(pend)generar();}}
 $("#cancelar").onclick=()=>{parar();};
-async function exportar(f){if(exportando||!ult)return;exportando=true;if(tm){clearTimeout(tm);tm=0;pend=true;}if(ocup){pend=true;parar();}$("#b3mf").disabled=$("#bstl").disabled=true;progreso(L("Generando el archivo final…","Building the final file…"));let blob=null;
+async function exportar(f){confirmar();if(exportando||!ult)return;exportando=true;if(tm){clearTimeout(tm);tm=0;pend=true;}if(ocup){pend=true;parar();}$("#b3mf").disabled=$("#bstl").disabled=true;progreso(L("Generando el archivo final…","Building the final file…"));let blob=null;
  try{const m=await lanzar(pasoFinal(),f);if(m.mal){$("#est").textContent=L("La malla final tiene aristas abiertas y no se ha descargado. Cambia una medida y prueba otra vez.","The final mesh has open edges, so it was not downloaded. Change a size and try again.");}
   else{blob=m.blob;const n="litofania-"+C.forma+(f==="3mf"?".3mf":m.varios?"-stl.zip":".stl"),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
    $("#est").textContent=L("Descargado: ","Downloaded: ")+n+" · "+N(blob.size/1048576)+" MB · "+N(m.tri,0)+L(" triángulos"," triangles");parent.postMessage({tipo:"e3d-litofania",evento:"exportado",formato:f,forma:C.forma},"*");}}
